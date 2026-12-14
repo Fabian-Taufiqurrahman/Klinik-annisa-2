@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klinik Annisa </title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand" id="brandBtn" title="Klinik Annisa">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M10 4H14V10H20V14H14V20H10V14H4V10H10V4Z" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Klinik Annisa</div>
+                  </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="icon-btn" id="notifBtn" title="Notifikasi">
+          <span>🔔</span>
+          <span class="badge-dot" id="notifDot"></span>
+        </button>
+        <div class="admin-pill">
+          <span class="admin-avatar">AK</span>
+          <span class="admin-label">Admin Klinik</span>
+        </div>
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-label="Buka Menu Navigasi"
+          aria-expanded="false"
+          aria-controls="mainNavMenu"
+          title="Menu"
+        >
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
+
+      <nav class="nav-menu" id="mainNavMenu" aria-label="Navigasi Utama">
+        <button type="button" class="nav-btn" data-tab="dashboard">Dashboard</button>
+        <button type="button" class="nav-btn active" data-tab="pasien">Pasien</button>
+        <button type="button" class="nav-btn" data-tab="dokter">Dokter</button>
+        <button type="button" class="nav-btn" data-tab="obat">Obat</button>
+        <button type="button" class="nav-btn" data-tab="kwitansi">Kwitansi</button>
+        <button type="button" class="nav-btn" data-tab="laporan">Laporan</button>
+        <button type="button" class="nav-btn" data-tab="pengaturan">Pengaturan</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="notif-popover no-print" id="notifPopover" hidden>
+    <div class="notif-header">
+      <strong>Notifikasi Klinik</strong>
+      <button type="button" class="link-btn" id="clearNotifBtn">Tandai dibaca</button>
+    </div>
+    <ul class="notif-list" id="notifList">
+      <li>Kwitansi <strong>K1</strong> untuk pasien <strong>Hanifah</strong> (P2) bersama <strong>dr. Dewi</strong> siap dicetak.</li>
+      <li>Data pasien, dokter, obat, dan kwitansi tersimpan di browser.</li>
+    </ul>
+  </div>
+
+  <main class="container">
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-section" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Dashboard Klinik Annisa</h1>
+          <p class="subtitle">Ringkasan data pasien, dokter, obat, dan kwitansi pembayaran klinik.</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Pasien Terdaftar</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-note" id="statGender">L: 0 / P: 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Dokter</div>
+          <div class="stat-value" id="statDokter">0</div>
+          <div class="stat-note">Dokter &amp; spesialis aktif</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Jenis Obat Terdaftar</div>
+          <div class="stat-value" id="statObat">0</div>
+          <div class="stat-note">Katalog obat &amp; tarif satuan</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Kwitansi</div>
+          <div class="stat-value" id="statKwitansi">0</div>
+          <div class="stat-note" id="statPendapatan">Total: Rp 0</div>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-head">
+          <h3>Akses Cepat Fitur MVP</h3>
+        </div>
+        <p class="subtitle">Buka modul pengelolaan data atau cetak rekap/kwitansi pembayaran.</p>
+        <div class="mvp-actions mt-12">
+          <button type="button" class="btn btn-secondary" id="btnDashOpenTable">Kelola Pasien</button>
+          <button type="button" class="btn btn-secondary" id="btnDashDokter">Data Dokter</button>
+          <button type="button" class="btn btn-secondary" id="btnDashObat">Data Obat</button>
+          <button type="button" class="btn btn-secondary" id="btnDashKwitansi">Kwitansi Pembayaran</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASIEN -->
+    <section id="tab-pasien" class="tab-section">
+      <div class="page-head">
+        <div>
+          <h1 id="pageTitle">Data Pasien</h1>
+          <p class="subtitle" id="pageSubtitle">Kelola data pasien, cari, edit, dan cetak data pasien — Klinik Annisa.</p>
+        </div>
+        <div class="mvp-actions no-print">
+          <button type="button" class="btn btn-primary" id="btnAddTop">+ Tambah Pasien Baru</button>
+          <button type="button" class="btn btn-secondary" id="btnPrintTop">🖨️ Cetak Data Pasien</button>
+        </div>
+      </div>
+
+      <div class="card toolbar-card no-print">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Cari nama, No. Pasien / RM, NIK, atau alamat..."
+            />
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSearch">Cari</button>
+          <button type="button" class="btn btn-ghost" id="btnResetFilter">Reset</button>
+        </div>
+
+        <div class="filter-row">
+          <select id="filterStatus" aria-label="Filter Status">
+            <option value="">Status: Semua</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Rawat Jalan">Rawat Jalan</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+
+          <select id="filterGender" aria-label="Filter Kategori Gender">
+            <option value="">Kategori: Semua Gender</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+
+          <select id="sortBy" aria-label="Urutkan Data">
+            <option value="rm_asc">Urutkan: No. Pasien (A-Z)</option>
+            <option value="rm_desc">Urutkan: No. Pasien (Z-A)</option>
+            <option value="nama_asc">Urutkan: Nama (A-Z)</option>
+            <option value="nama_desc">Urutkan: Nama (Z-A)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="card table-card">
+          <div class="card-head">
+            <h3>Daftar Data Pasien</h3>
+            <span class="pill-count" id="resultCount">0 data</span>
+          </div>
+
+          <div class="table-responsive">
+            <table id="patientTable">
+              <thead>
+                <tr>
+                  <th>No. Pasien</th>
+                  <th>Nama Pasien</th>
+                  <th>NIK / Telp</th>
+                  <th>Tgl Lahir</th>
+                  <th>Gender</th>
+                  <th>Alamat</th>
+                  <th class="no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="patientTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer no-print">
+            <div id="paginationInfo" class="pagination-info">Menampilkan 0 data</div>
+            <div class="pagination-controls" id="paginationControls"></div>
+          </div>
+        </div>
+
+        <aside class="card form-panel no-print" id="formPanel">
+          <div class="card-head">
+            <h3 id="formTitle">Form Data Pasien</h3>
+            <button type="button" class="close-btn" id="btnCloseForm" title="Bersihkan Form">✕</button>
+          </div>
+
+          <form id="patientForm">
+            <input type="hidden" id="editId" />
+
+            <div class="form-group">
+              <label for="noRm">No. Pasien / Rekam Medis</label>
+              <input type="text" id="noRm" readonly />
+            </div>
+
+            <div class="form-group">
+              <label for="namaLengkap">Nama Pasien <span class="req">*</span></label>
+              <input type="text" id="namaLengkap" placeholder="Contoh: Hanifah" required />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="nik">NIK <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="nik"
+                  maxlength="16"
+                  pattern="\d{16}"
+                  placeholder="16 digit NIK"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="tanggalLahir">Tanggal Lahir <span class="req">*</span></label>
+                <input type="date" id="tanggalLahir" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="gender">Jenis Kelamin <span class="req">*</span></label>
+                <select id="gender" required>
+                  <option value="">Pilih Gender</option>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="status">Status Pasien</label>
+                <select id="status">
+                  <option value="Aktif">Aktif</option>
+                  <option value="Rawat Jalan">Rawat Jalan</option>
+                  <option value="Selesai">Selesai</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="noTelepon">No. Telepon / Telp <span class="req">*</span></label>
+              <input type="tel" id="noTelepon" placeholder="Contoh: 4248951 atau 08123456789" required />
+            </div>
+
+            <div class="form-group">
+              <label for="alamat">Alamat <span class="req">*</span></label>
+              <textarea id="alamat" rows="2" placeholder="Contoh: Rawasari" required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="keluhan">Keluhan Utama</label>
+              <textarea id="keluhan" rows="2" placeholder="Contoh: Demam dan batuk sejak 2 hari"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submitBtn">Simpan Data</button>
+              <button type="button" class="btn btn-secondary" id="btnCancelForm">Batal</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- DOKTER -->
+    <section id="tab-dokter" class="tab-section" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Data Dokter</h1>
+          <p class="subtitle">Kelola kode dokter, nama dokter, spesialisasi, dan tarif praktik Klinik Annisa.</p>
+        </div>
+      </div>
+
+      <div class="card toolbar-card no-print">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchDokter" placeholder="Cari kode dokter, nama dokter, atau spesialis..." />
+          </div>
+          <button type="button" class="btn btn-ghost" id="btnResetDokter">Reset</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="card table-card">
+          <div class="card-head">
+            <h3>Daftar Dokter Klinik Annisa</h3>
+            <span class="pill-count" id="dokterCount">0 data</span>
+          </div>
+          <div class="table-responsive">
+            <table id="dokterTable">
+              <thead>
+                <tr>
+                  <th>Kode Dokter</th>
+                  <th>Nama Dokter</th>
+                  <th>Spesialis</th>
+                  <th>Tarif</th>
+                  <th class="no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="dokterTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="card form-panel no-print">
+          <div class="card-head">
+            <h3 id="dokterFormTitle">Form Data Dokter</h3>
+            <button type="button" class="close-btn" id="btnCloseDokterForm" title="Bersihkan Form">✕</button>
+          </div>
+          <form id="dokterForm">
+            <input type="hidden" id="editDokterId" />
+            <div class="form-group">
+              <label for="kodeDokter">Kode Dokter <span class="req">*</span></label>
+              <input type="text" id="kodeDokter" placeholder="Contoh: D2" required />
+            </div>
+            <div class="form-group">
+              <label for="namaDokter">Nama Dokter <span class="req">*</span></label>
+              <input type="text" id="namaDokter" placeholder="Contoh: dr. Dewi" required />
+            </div>
+            <div class="form-group">
+              <label for="spesialis">Spesialis <span class="req">*</span></label>
+              <input type="text" id="spesialis" placeholder="Contoh: Anak" required />
+            </div>
+            <div class="form-group">
+              <label for="tarifDokter">Tarif Praktik (Rp) <span class="req">*</span></label>
+              <input type="number" id="tarifDokter" min="0" step="500" placeholder="Contoh: 60000" required />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submitDokterBtn">Simpan Dokter</button>
+              <button type="button" class="btn btn-secondary" id="btnCancelDokterForm">Batal</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- OBAT -->
+    <section id="tab-obat" class="tab-section" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Data Obat</h1>
+          <p class="subtitle">Kelola kode obat, nama obat, harga satuan, dan stok obat Klinik Annisa.</p>
+        </div>
+      </div>
+
+      <div class="card toolbar-card no-print">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchObat" placeholder="Cari kode obat atau nama obat..." />
+          </div>
+          <button type="button" class="btn btn-ghost" id="btnResetObat">Reset</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="card table-card">
+          <div class="card-head">
+            <h3>Daftar Obat Klinik Annisa</h3>
+            <span class="pill-count" id="obatCount">0 data</span>
+          </div>
+          <div class="table-responsive">
+            <table id="obatTable">
+              <thead>
+                <tr>
+                  <th>Kode Obat</th>
+                  <th>Nama Obat</th>
+                  <th>Harga</th>
+                  <th>Stok</th>
+                  <th class="no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="obatTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="card form-panel no-print">
+          <div class="card-head">
+            <h3 id="obatFormTitle">Form Data Obat</h3>
+            <button type="button" class="close-btn" id="btnCloseObatForm" title="Bersihkan Form">✕</button>
+          </div>
+          <form id="obatForm">
+            <input type="hidden" id="editObatId" />
+            <div class="form-group">
+              <label for="kodeObat">Kode Obat <span class="req">*</span></label>
+              <input type="text" id="kodeObat" placeholder="Contoh: B08" required />
+            </div>
+            <div class="form-group">
+              <label for="namaObat">Nama Obat <span class="req">*</span></label>
+              <input type="text" id="namaObat" placeholder="Contoh: Bisolvon" required />
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="hargaObat">Harga (Rp) <span class="req">*</span></label>
+                <input type="number" id="hargaObat" min="0" step="100" placeholder="Contoh: 25000" required />
+              </div>
+              <div class="form-group">
+                <label for="stokObat">Stok <span class="req">*</span></label>
+                <input type="number" id="stokObat" min="0" step="1" placeholder="Contoh: 50" required />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submitObatBtn">Simpan Obat</button>
+              <button type="button" class="btn btn-secondary" id="btnCancelObatForm">Batal</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- KWITANSI PEMBAYARAN -->
+    <section id="tab-kwitansi" class="tab-section" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Kwitansi Pembayaran</h1>
+          <p class="subtitle">Buat rincian obat, hitung total obat + tarif dokter, dan cetak kwitansi pembayaran.</p>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="card table-card">
+          <div class="card-head">
+            <h3>Daftar Kwitansi</h3>
+            <span class="pill-count" id="kwitansiCount">0 data</span>
+          </div>
+          <div class="table-responsive">
+            <table id="kwitansiTable">
+              <thead>
+                <tr>
+                  <th>No. Kwitansi</th>
+                  <th>Tanggal</th>
+                  <th>Pasien</th>
+                  <th>Dokter</th>
+                  <th>Total Obat</th>
+                  <th>Total Bayar</th>
+                  <th class="no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="kwitansiTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="card form-panel no-print">
+          <div class="card-head">
+            <h3>Buat Kwitansi Pembayaran</h3>
+            <button type="button" class="close-btn" id="btnResetKwitansiForm" title="Reset Kwitansi">✕</button>
+          </div>
+          <form id="kwitansiForm">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="noKwitansi">No. Kwitansi <span class="req">*</span></label>
+                <input type="text" id="noKwitansi" placeholder="Contoh: K1" required />
+              </div>
+              <div class="form-group">
+                <label for="tglKwitansi">Tgl Kwitansi <span class="req">*</span></label>
+                <input type="date" id="tglKwitansi" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="selectPasienKwitansi">Pilih Pasien <span class="req">*</span></label>
+              <select id="selectPasienKwitansi" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="selectDokterKwitansi">Pilih Dokter <span class="req">*</span></label>
+              <select id="selectDokterKwitansi" required></select>
+            </div>
+
+            <div class="form-group">
+              <label>Rincian Obat</label>
+              <div class="item-builder">
+                <select id="selectObatItem" aria-label="Pilih Obat"></select>
+                <input type="number" id="qtyObatItem" min="1" value="1" aria-label="Qty Obat" style="width:76px;" />
+                <button type="button" class="btn btn-secondary" id="btnTambahItemObat">+ Tambah</button>
+              </div>
+              <div class="table-responsive mt-12">
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Nama Obat</th>
+                      <th>Harga</th>
+                      <th>Qty</th>
+                      <th>Jumlah</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="rincianObatBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="summary-box">
+              <div class="summary-line">
+                <span>Tarif Dokter</span>
+                <strong id="kwitansiTarifDokter">Rp 0</strong>
+              </div>
+              <div class="summary-line">
+                <span>Total Obat</span>
+                <strong id="kwitansiTotalObat">Rp 0</strong>
+              </div>
+              <div class="summary-line total">
+                <span>Total Bayar</span>
+                <strong id="kwitansiTotalBayar">Rp 0</strong>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Simpan Kwitansi</button>
+              <button type="button" class="btn btn-secondary" id="btnPreviewPrintKwitansi">🖨️ Cetak Preview</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LAPORAN -->
+    <section id="tab-laporan" class="tab-section" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Laporan Klinik Annisa</h1>
+          <p class="subtitle">Cetak rekap data pasien atau unduh data pasien ke format CSV.</p>
+        </div>
+        <div class="mvp-actions">
+          <button type="button" class="btn btn-primary" id="btnPrintReport">🖨️ Cetak Rekap Pasien</button>
+          <button type="button" class="btn btn-secondary" id="btnExportCsv">⬇️ Unduh CSV Pasien</button>
+        </div>
+      </div>
+      <div class="card">
+        <p>Gunakan tombol <strong>Cetak Rekap Pasien</strong> untuk mencetak daftar pasien yang sedang tampil/terfilter, atau <strong>Unduh CSV Pasien</strong> untuk membuka data di Excel/Spreadsheet.</p>
+      </div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="tab-pengaturan" class="tab-section" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Pengaturan Aplikasi MVP</h1>
+          <p class="subtitle">Kelola data contoh awal (pasien, dokter, obat, kwitansi) dan penyimpanan lokal browser.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="mvp-actions">
+          <button type="button" class="btn btn-secondary" id="btnRestoreSample">♻️ Pulihkan Data Contoh Awal</button>
+          <button type="button" class="btn btn-danger" id="btnClearAll">🗑️ Hapus Semua Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop no-print" id="detailModal" hidden>
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>Detail Data Pasien</h3>
+        <button type="button" class="close-btn" id="btnCloseDetail">✕</button>
+      </div>
+      <div id="detailContent" class="detail-body"></div>
+      <div class="form-actions mt-16">
+        <button type="button" class="btn btn-primary" id="modalPrintBtn">🖨️ Cetak Kartu Pasien</button>
+        <button type="button" class="btn btn-secondary" id="btnCloseDetailBottom">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printArea" class="print-only"></div>
+  <div class="toast no-print" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
